@@ -17,6 +17,16 @@ The Smart Timetable Generator simplifies this process by providing a web interfa
 - **Entry Management:** Delete individual entries.
 - **Clear Timetable:** Remove all currently entered faculty records.
 - **Weekly View:** Display the timetable across six days and six periods.
+## 📸 Application Screenshots
+
+### 1. Dashboard and Faculty Entries
+![Dashboard](screenshots/dashboard.png)
+
+### 2. Generated Timetable
+![Generated Timetable](screenshots/generated-timetable.png)
+
+### 3. Clash Detection and Resolution
+![Clash Detection](screenshots/clash-detected.png)
 
 ## 🛠️ Technology Stack
 
