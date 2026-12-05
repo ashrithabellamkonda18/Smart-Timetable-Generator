@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Smart Timetable Generator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎓 Smart Timetable Generator Using N-Queens</h1>
+
+    <!-- Add Faculty -->
+
+    <div class="card">
+
+        <h2>Add Subject Allocation</h2>
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="action"
+                   value="add_faculty">
+
+            <select name="sem_type" required>
+                <option value="">Semester Type</option>
+                <option>Odd</option>
+                <option>Even</option>
+            </select>
+
+            <select name="semester" required>
+                <option value="">Semester</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+                <option>8</option>
+            </select>
+
+            <select name="section" required>
+                <option value="">Section</option>
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+                <option>D</option>
+            </select>
+
+            <input type="text"
+                   name="teacher"
+                   placeholder="Faculty Name"
+                   required>
+
+            <input type="text"
+                   name="subject"
+                   placeholder="Subject"
+                   required>
+
+            <select name="day" required>
+                <option value="">Day</option>
+                <option>MON</option>
+                <option>TUE</option>
+                <option>WED</option>
+                <option>THU</option>
+                <option>FRI</option>
+                <option>SAT</option>
+            </select>
+
+            <select name="period" required>
+                <option value="">Period</option>
+                <option>P1</option>
+                <option>P2</option>
+                <option>P3</option>
+                <option>P4</option>
+                <option>P5</option>
+                <option>P6</option>
+            </select>
+
+            <button type="submit">
+                Add Entry
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Entries Table -->
+
+    <div class="card">
+
+        <h2>Faculty Entries</h2>
+
+        <table>
+
+            <tr>
+                <th>Sem Type</th>
+                <th>Sem</th>
+                <th>Section</th>
+                <th>Faculty</th>
+                <th>Subject</th>
+                <th>Day</th>
+                <th>Period</th>
+                <th>Delete</th>
+            </tr>
+
+            {% for item in faculty_list %}
+
+            <tr>
+
+                <td>{{ item.sem_type }}</td>
+                <td>{{ item.semester }}</td>
+                <td>{{ item.section }}</td>
+                <td>{{ item.teacher }}</td>
+                <td>{{ item.subject }}</td>
+                <td>{{ item.day }}</td>
+                <td>{{ item.period }}</td>
+
+                <td>
+                    <a href="/delete/{{ loop.index0 }}">
+                        Delete
+                    </a>
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        <br>
+
+        <a class="clear-btn"
+           href="/clear">
+            Clear All
+        </a>
+
+    </div>
+
+    <!-- Generate -->
+
+    <div class="card">
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="action"
+                   value="generate">
+
+            <button type="submit">
+                Generate Timetable
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Final Timetable -->
+
+    {% if timetable %}
+
+    <div class="card">
+
+        <h2>Final Timetable</h2>
+
+        <table>
+
+            <tr>
+                <th>Day</th>
+                <th>P1</th>
+                <th>P2</th>
+                <th>P3</th>
+                <th>P4</th>
+                <th>P5</th>
+                <th>P6</th>
+            </tr>
+
+            {% for day,row in timetable.items() %}
+
+            <tr>
+
+                <td>{{ day }}</td>
+
+                {% for slot in row %}
+
+                <td>{{ slot }}</td>
+
+                {% endfor %}
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+    <!-- Clash Report -->
+
+    {% if clashes %}
+
+    <div class="card">
+
+        <h2>⚠ Clash Report</h2>
+
+        {% for clash in clashes %}
+
+        <div class="clash-box">
+
+            <pre>{{ clash }}</pre>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
