@@ -1,7 +1,11 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Smart Timetable Generator</title>
 
     <link rel="stylesheet"
@@ -14,11 +18,17 @@
 
     <h1>🎓 Smart Timetable Generator Using N-Queens</h1>
 
-    <!-- Add Faculty -->
+    <p>
+        Generate clash-free academic timetables using
+        recursive backtracking.
+    </p>
+
+
+    <!-- ADD SUBJECT ALLOCATION -->
 
     <div class="card">
 
-        <h2>Add Subject Allocation</h2>
+        <h2>➕ Add Subject Allocation</h2>
 
         <form method="POST">
 
@@ -28,28 +38,28 @@
 
             <select name="sem_type" required>
                 <option value="">Semester Type</option>
-                <option>Odd</option>
-                <option>Even</option>
+                <option value="Odd">Odd</option>
+                <option value="Even">Even</option>
             </select>
 
             <select name="semester" required>
                 <option value="">Semester</option>
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-                <option>4</option>
-                <option>5</option>
-                <option>6</option>
-                <option>7</option>
-                <option>8</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
             </select>
 
             <select name="section" required>
                 <option value="">Section</option>
-                <option>A</option>
-                <option>B</option>
-                <option>C</option>
-                <option>D</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
             </select>
 
             <input type="text"
@@ -59,27 +69,27 @@
 
             <input type="text"
                    name="subject"
-                   placeholder="Subject"
+                   placeholder="Subject Name"
                    required>
 
             <select name="day" required>
-                <option value="">Day</option>
-                <option>MON</option>
-                <option>TUE</option>
-                <option>WED</option>
-                <option>THU</option>
-                <option>FRI</option>
-                <option>SAT</option>
+                <option value="">Preferred Day</option>
+                <option value="MON">MON</option>
+                <option value="TUE">TUE</option>
+                <option value="WED">WED</option>
+                <option value="THU">THU</option>
+                <option value="FRI">FRI</option>
+                <option value="SAT">SAT</option>
             </select>
 
             <select name="period" required>
-                <option value="">Period</option>
-                <option>P1</option>
-                <option>P2</option>
-                <option>P3</option>
-                <option>P4</option>
-                <option>P5</option>
-                <option>P6</option>
+                <option value="">Preferred Period</option>
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+                <option value="P4">P4</option>
+                <option value="P5">P5</option>
+                <option value="P6">P6</option>
             </select>
 
             <button type="submit">
@@ -90,23 +100,26 @@
 
     </div>
 
-    <!-- Entries Table -->
+
+    <!-- FACULTY ENTRIES -->
 
     <div class="card">
 
-        <h2>Faculty Entries</h2>
+        <h2>📚 Faculty Entries</h2>
+
+        {% if faculty_list %}
 
         <table>
 
             <tr>
                 <th>Sem Type</th>
-                <th>Sem</th>
+                <th>Semester</th>
                 <th>Section</th>
                 <th>Faculty</th>
                 <th>Subject</th>
                 <th>Day</th>
                 <th>Period</th>
-                <th>Delete</th>
+                <th>Action</th>
             </tr>
 
             {% for item in faculty_list %}
@@ -122,7 +135,7 @@
                 <td>{{ item.period }}</td>
 
                 <td>
-                    <a href="/delete/{{ loop.index0 }}">
+                    <a href="{{ url_for('delete_entry', index=loop.index0) }}">
                         Delete
                     </a>
                 </td>
@@ -133,18 +146,32 @@
 
         </table>
 
+        {% else %}
+
+        <p>No subject entries added yet.</p>
+
+        {% endif %}
+
         <br>
 
-        <a class="clear-btn"
-           href="/clear">
-            Clear All
+        <a class="clear-btn" href="{{ url_for('clear_all') }}">
+            Clear All Entries
         </a>
 
     </div>
 
-    <!-- Generate -->
+
+    <!-- GENERATE TIMETABLE -->
 
     <div class="card">
+
+        <h2>⚙️ Generate Timetable</h2>
+
+        <p>
+            The algorithm tries the requested slots first.
+            If a clash occurs, recursive backtracking searches
+            for another valid allocation.
+        </p>
 
         <form method="POST">
 
@@ -160,13 +187,22 @@
 
     </div>
 
-    <!-- Final Timetable -->
+
+    <!-- FINAL TIMETABLES -->
 
     {% if timetable %}
 
     <div class="card">
 
-        <h2>Final Timetable</h2>
+        <h2>📅 Generated Timetables</h2>
+
+        {% for section_key, section_timetable in timetable.items() %}
+
+        <h3>
+            {{ section_key[0] }} Semester -
+            Semester {{ section_key[1] }} -
+            Section {{ section_key[2] }}
+        </h3>
 
         <table>
 
@@ -180,7 +216,7 @@
                 <th>P6</th>
             </tr>
 
-            {% for day,row in timetable.items() %}
+            {% for day, row in section_timetable.items() %}
 
             <tr>
 
@@ -188,7 +224,13 @@
 
                 {% for slot in row %}
 
-                <td>{{ slot }}</td>
+                <td>
+                    {% if slot %}
+                        {{ slot }}
+                    {% else %}
+                        FREE
+                    {% endif %}
+                </td>
 
                 {% endfor %}
 
@@ -198,17 +240,22 @@
 
         </table>
 
+        <br>
+
+        {% endfor %}
+
     </div>
 
     {% endif %}
 
-    <!-- Clash Report -->
+
+    <!-- CLASH REPORT -->
 
     {% if clashes %}
 
     <div class="card">
 
-        <h2>⚠ Clash Report</h2>
+        <h2>⚠️ Scheduling Report</h2>
 
         {% for clash in clashes %}
 
@@ -227,4 +274,5 @@
 </div>
 
 </body>
+
 </html>

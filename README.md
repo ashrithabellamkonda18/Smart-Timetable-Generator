@@ -1,115 +1,142 @@
-# 🎓 Smart Timetable Generator
+# 🎓 Smart Timetable Generator Using N-Queens-Inspired Backtracking
 
-A web-based academic timetable management system developed using **Python, Flask, HTML, and CSS**. The application allows users to enter faculty and subject details, generate a weekly timetable, identify scheduling clashes, and reassign entries to available time slots.
+An intelligent web-based academic timetable generator that uses recursive backtracking and constraint checking to allocate subjects while avoiding faculty and section scheduling clashes.
 
-## 🌟 Project Overview
+## 📌 Project Overview
 
-Creating academic timetables manually can be time-consuming and may result in scheduling conflicts.
+Creating academic timetables manually can be time-consuming and may result in faculty scheduling conflicts.
 
-The Smart Timetable Generator simplifies this process by providing a web interface to enter faculty information and automatically arrange entries into a weekly timetable.
+The Smart Timetable Generator addresses this problem using a recursive constraint-based backtracking approach inspired by the N-Queens problem.
 
-## ✨ Features
+The application allows users to enter subject, faculty, semester, section, and preferred time-slot details. It then generates separate timetables for each section while checking scheduling constraints.
 
-- **Faculty Entry:** Add semester type, semester, section, teacher, subject, day, and period.
-- **Automatic Timetable Generation:** Generate a weekly timetable from the entered information.
-- **Clash Detection:** Identify when a requested timetable slot is already occupied.
-- **Clash Reallocation:** Attempt to move conflicting entries to the next available slot.
-- **Entry Management:** Delete individual entries.
-- **Clear Timetable:** Remove all currently entered faculty records.
-- **Weekly View:** Display the timetable across six days and six periods.
-## 📸 Application Screenshots
+## 🎯 Objectives
 
-### 1. Dashboard and Faculty Entries
-![Dashboard](screenshots/dashboard.png)
+- Automate academic timetable generation.
+- Prevent two subjects from occupying the same slot in one section.
+- Prevent a faculty member from teaching two sections simultaneously.
+- Use recursive backtracking to explore alternative time slots.
+- Generate separate timetables for different semesters and sections.
+- Provide a simple and interactive web interface.
 
-### 2. Generated Timetable
-![Generated Timetable](screenshots/generated-timetable.png)
-
-### 3. Clash Detection and Resolution
-![Clash Detection](screenshots/clash-detected.png)
-
-## 🛠️ Technology Stack
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Application logic |
-| Flask | Backend web framework |
-| HTML | Web page structure |
+| Python | Core programming logic |
+| Flask | Web application framework |
+| HTML | Application structure |
 | CSS | User interface styling |
+| Jinja2 | Dynamic timetable rendering |
+| Recursive Backtracking | Timetable allocation algorithm |
 
-## 📂 Project Structure
+## ⚙️ How the System Works
+
+### 1. Input Collection
+
+The user enters:
+
+- Semester type (Odd/Even)
+- Semester number
+- Section
+- Faculty name
+- Subject name
+- Preferred day
+- Preferred period
+
+### 2. Timetable Initialization
+
+The system creates a separate timetable for every semester and section.
+
+Each timetable contains six days (Monday to Saturday) and six periods per day.
+
+### 3. Constraint Checking
+
+Before allocating a subject, the algorithm checks:
+
+- Whether the selected section already has a class in that slot.
+- Whether the faculty member is already assigned to another section at the same time.
+
+### 4. Recursive Backtracking
+
+The algorithm first tries the requested day and period.
+
+If the slot is unavailable, it explores alternative slots.
+
+It follows the backtracking process:
+
+1. Try a possible time slot.
+2. Check scheduling constraints.
+3. Assign the subject if the slot is valid.
+4. Recursively process the next subject.
+5. Undo the previous assignment if a valid complete schedule cannot be found.
+6. Try another available slot.
+
+### 5. Timetable Generation
+
+After successful allocation, the application displays separate timetables for each semester and section.
+
+A scheduling report indicates whether all entries were allocated successfully.
+
+## 🧠 Algorithm Used
+
+**N-Queens-Inspired Recursive Backtracking**
+
+The classical N-Queens problem demonstrates how recursive backtracking explores possible arrangements while rejecting invalid placements.
+
+This project adapts that problem-solving approach to academic scheduling.
+
+Instead of using chessboard diagonal constraints, the application checks real timetable constraints such as section occupancy and faculty availability.
+
+## 📁 Project Structure
 
 ```text
-Smart-Timetable-Generator/
+SmartTimeTable/
 │
 ├── app.py
 ├── timetable.py
-│
-├── static/
-│   └── style.css
+├── timetable_backup.py
+├── README.md
 │
 ├── templates/
 │   └── index.html
 │
-├── .gitignore
-└── README.md
+├── static/
+│   └── style.css
+│
+└── screenshots/
+    ├── dashboard.png
+    ├── clash-detected.png
+    └── generated-timetable.png
 ```
 
-## 🧠 Timetable Generation Logic
+## 🚀 Installation and Execution
 
-The current implementation uses a sequential slot-allocation approach.
-
-1. An empty timetable is initialized for six days and six periods.
-2. Faculty and subject entries are processed one by one.
-3. The requested day and period are checked.
-4. If the slot is free, the entry is assigned.
-5. If the slot is occupied, a clash is recorded.
-6. The system searches for the next available slot and attempts to reassign the entry.
-7. Remaining empty slots are labelled as free periods.
-
-**Note:** The current Python implementation uses first-free-slot allocation for reallocation. It does not implement actual N-Queens backtracking.
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/ashrithabellamkonda18/Smart-Timetable-Generator.git
 ```
 
-### 2. Navigate to the project directory
+### Step 2: Navigate to the project folder
 
 ```bash
 cd Smart-Timetable-Generator
 ```
 
-### 3. Create a virtual environment
+### Step 3: Install Flask
 
 ```bash
-python -m venv venv
+pip install flask
 ```
 
-### 4. Activate the environment
-
-For Windows PowerShell:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 5. Install Flask
-
-```bash
-pip install Flask
-```
-
-### 6. Run the application
+### Step 4: Run the application
 
 ```bash
 python app.py
 ```
 
-### 7. Open the application
+### Step 5: Open the application
 
 Visit:
 
@@ -117,37 +144,34 @@ Visit:
 http://127.0.0.1:5000/
 ```
 
-## 📅 Timetable Configuration
+## ✨ Key Features
 
-The current timetable supports:
-
-- **Days:** Monday to Saturday
-- **Periods:** P1 to P6
-- **Entries:** Faculty and subject assignments
-- **Clash Handling:** Detection and attempted reallocation to a free slot
+- Simple web-based interface.
+- Dynamic faculty and subject entry management.
+- Separate timetable generation for multiple sections.
+- Recursive backtracking for alternative slot allocation.
+- Faculty clash detection across sections.
+- Section-level period conflict prevention.
+- Scheduling success and failure reports.
 
 ## ⚠️ Current Limitations
 
-- Timetable entries are stored in application memory and are not permanently saved.
-- The current scheduler uses a simple first-free-slot strategy.
-- Advanced optimization and persistent database storage are not implemented.
+- Each subject entry represents one class in the generated timetable.
+- The system supports six periods per day and six working days.
+- Consecutive lecture periods and laboratory scheduling are not implemented.
+- Lunch breaks and faculty-specific unavailable periods are not modelled.
+- The system does not currently optimize subject distribution or timetable balance.
+- If no valid arrangement exists, the system reports that a complete schedule could not be generated.
 
-## 🚀 Future Enhancements
+## 🔮 Future Enhancements
 
-- Implement actual constraint-based scheduling.
-- Add database integration for permanent storage.
-- Introduce faculty availability management.
-- Improve timetable optimization.
-- Add PDF and Excel timetable exports.
-- Develop an enhanced administrative dashboard.
+- Add classroom availability and room allocation.
+- Support consecutive periods and laboratory sessions.
+- Introduce faculty availability constraints.
+- Improve timetable balance and subject distribution.
+- Add downloadable PDF and Excel timetables.
+- Introduce timetable analytics and performance evaluation.
 
-## 👩‍💻 Project Information
+## 👩‍💻 Project Goal
 
-**Project:** Smart Timetable Generator  
-**Domain:** Web Development and Academic Scheduling  
-**Backend:** Python and Flask  
-**Frontend:** HTML and CSS
-
----
-
-*Developed to simplify academic timetable creation and reduce manual scheduling effort.*
+The goal of this project is to demonstrate how recursive backtracking and constraint satisfaction can be applied to a practical academic scheduling problem through an interactive web application.
