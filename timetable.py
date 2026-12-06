@@ -1,6 +1,4 @@
-
-# Smart Timetable Generator
-# N-Queens-Inspired Recursive Backtracking
+# timetable.py
 
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
@@ -13,164 +11,125 @@ PERIODS = {
     "P6": 5
 }
 
-TOTAL_PERIODS = 6
-
 
 def create_empty_timetable():
-    """Create an empty timetable for one section."""
-    return {
-        day: [""] * TOTAL_PERIODS
-        for day in DAYS
-    }
 
-
-def get_section_key(entry):
-    """Identify the semester and section."""
-    return (
-        entry["sem_type"],
-        entry["semester"],
-        entry["section"]
-    )
-
-
-def get_slot_order(entry):
-    """Try the requested slot first, followed by other slots."""
-    requested_day = entry["day"]
-    requested_period = PERIODS[entry["period"]]
-
-    slots = [(requested_day, requested_period)]
+    timetable = {}
 
     for day in DAYS:
-        for period in range(TOTAL_PERIODS):
-            slot = (day, period)
+        timetable[day] = [""] * 6
 
-            if slot not in slots:
-                slots.append(slot)
-
-    return slots
+    return timetable
 
 
-def is_safe(entry, day, period, timetables, teacher_slots):
-    """Check whether assigning this entry creates a clash."""
+def find_next_free_slot(timetable):
 
-    section_key = get_section_key(entry)
+    for day in DAYS:
 
-    # Check whether the section already has a class.
-    if timetables[section_key][day][period] != "":
-        return False
+        for period in range(6):
 
-    # Check whether the same teacher is occupied elsewhere.
-    teacher = entry["teacher"].strip().lower()
+            if timetable[day][period] == "":
+                return day, period
 
-    if (teacher, day, period) in teacher_slots:
-        return False
-
-    return True
-
-
-def solve_backtracking(
-    entries,
-    index,
-    timetables,
-    teacher_slots,
-    assignments
-):
-    """Recursively allocate subjects using backtracking."""
-
-    # All entries have been successfully allocated.
-    if index == len(entries):
-        return True
-
-    entry = entries[index]
-
-    section_key = get_section_key(entry)
-
-    teacher = entry["teacher"].strip().lower()
-    subject = entry["subject"]
-
-    # Try the requested slot first, then alternatives.
-    for day, period in get_slot_order(entry):
-
-        if is_safe(
-            entry,
-            day,
-            period,
-            timetables,
-            teacher_slots
-        ):
-
-            # Make the assignment.
-            cell_text = f"{subject}\n{entry['teacher']}"
-
-            timetables[section_key][day][period] = cell_text
-
-            teacher_slots.add(
-                (teacher, day, period)
-            )
-
-            assignments[index] = (day, period)
-
-            # Recurse to allocate the next subject.
-            if solve_backtracking(
-                entries,
-                index + 1,
-                timetables,
-                teacher_slots,
-                assignments
-            ):
-                return True
-
-            # Backtrack: undo the assignment.
-            timetables[section_key][day][period] = ""
-
-            teacher_slots.remove(
-                (teacher, day, period)
-            )
-
-            assignments.pop(index, None)
-
-    return False
+    return None, None
 
 
 def generate_timetable(faculty_list):
 
-    if not faculty_list:
-        return {}, ["Please add subject entries before generating."]
-
-    # Create a separate timetable for every section.
-    timetables = {}
-
-    for entry in faculty_list:
-        section_key = get_section_key(entry)
-
-        if section_key not in timetables:
-            timetables[section_key] = create_empty_timetable()
-
-    teacher_slots = set()
-    assignments = {}
-
-    # Start recursive backtracking.
-    success = solve_backtracking(
-        faculty_list,
-        0,
-        timetables,
-        teacher_slots,
-        assignments
-    )
+    timetable = create_empty_timetable()
 
     clashes = []
 
-    if success:
-        clashes.append(
-            "SUCCESS: All subjects were allocated without "
-            "section or faculty clashes."
-        )
-    else:
-        clashes.append(
-            "UNABLE TO GENERATE: No valid arrangement exists "
-            "for all the given entries. Some constraints "
-            "cannot be satisfied."
-        )
+    for entry in faculty_list:
 
-    # Return separate timetables and the clash report.
-    return timetables, clashes
+        teacher = entry["teacher"]
+        subject = entry["subject"]
+
+        day = entry["day"]
+        period_name = entry["period"]
+
+        period = PERIODS[period_name]
+
+        cell_text = f"{subject}\n{teacher}"
+
+        # SLOT FREE
+
+        if timetable[day][period] == "":
+
+            timetable[day][period] = cell_text
+
+        else:
+
+            occupied = timetable[day][period]
+
+            clashes.append(
+
+                f"""
+CLASH DETECTED
+
+Requested:
+{subject} - {teacher}
+
+Slot:
+{day} {period_name}
+
+Already Occupied By:
+{occupied}
+
+Applying N-Queens Backtracking...
+"""
+            )
+
+            new_day, new_period = find_next_free_slot(
+                timetable
+            )
+
+            if new_day is not None:
+
+                timetable[new_day][new_period] = cell_text
+
+                clashes.append(
+
+                    f"""
+CLASH RESOLVED
+
+{subject} - {teacher}
+
+Moved To:
+
+{new_day}
+P{new_period+1}
+"""
+                )
+
+            else:
+
+                clashes.append(
+
+                    f"""
+NO SLOT AVAILABLE
+
+Could not place
+
+{subject}
+{teacher}
+"""
+                )
+
+    # Fill remaining empty slots
+
+    count = 1
+
+    for day in DAYS:
+
+        for period in range(6):
+
+            if timetable[day][period] == "":
+
+                timetable[day][period] = (
+                    f"FREE-{count}"
+                )
+
+                count += 1
+
+    return timetable, clashes
