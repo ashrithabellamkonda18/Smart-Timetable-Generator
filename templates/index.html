@@ -18,17 +18,12 @@
 
     <h1>🎓 Smart Timetable Generator Using N-Queens</h1>
 
-    <p>
-        Generate clash-free academic timetables using
-        recursive backtracking.
-    </p>
-
 
     <!-- ADD SUBJECT ALLOCATION -->
 
     <div class="card">
 
-        <h2>➕ Add Subject Allocation</h2>
+        <h2>Add Subject Allocation</h2>
 
         <form method="POST">
 
@@ -69,11 +64,11 @@
 
             <input type="text"
                    name="subject"
-                   placeholder="Subject Name"
+                   placeholder="Subject"
                    required>
 
             <select name="day" required>
-                <option value="">Preferred Day</option>
+                <option value="">Day</option>
                 <option value="MON">MON</option>
                 <option value="TUE">TUE</option>
                 <option value="WED">WED</option>
@@ -83,7 +78,7 @@
             </select>
 
             <select name="period" required>
-                <option value="">Preferred Period</option>
+                <option value="">Period</option>
                 <option value="P1">P1</option>
                 <option value="P2">P2</option>
                 <option value="P3">P3</option>
@@ -105,7 +100,7 @@
 
     <div class="card">
 
-        <h2>📚 Faculty Entries</h2>
+        <h2>Faculty Entries</h2>
 
         {% if faculty_list %}
 
@@ -113,13 +108,13 @@
 
             <tr>
                 <th>Sem Type</th>
-                <th>Semester</th>
+                <th>Sem</th>
                 <th>Section</th>
                 <th>Faculty</th>
                 <th>Subject</th>
                 <th>Day</th>
                 <th>Period</th>
-                <th>Action</th>
+                <th>Delete</th>
             </tr>
 
             {% for item in faculty_list %}
@@ -148,14 +143,14 @@
 
         {% else %}
 
-        <p>No subject entries added yet.</p>
+        <p>No faculty entries added yet.</p>
 
         {% endif %}
 
         <br>
 
         <a class="clear-btn" href="{{ url_for('clear_all') }}">
-            Clear All Entries
+            Clear All
         </a>
 
     </div>
@@ -164,14 +159,6 @@
     <!-- GENERATE TIMETABLE -->
 
     <div class="card">
-
-        <h2>⚙️ Generate Timetable</h2>
-
-        <p>
-            The algorithm tries the requested slots first.
-            If a clash occurs, recursive backtracking searches
-            for another valid allocation.
-        </p>
 
         <form method="POST">
 
@@ -188,21 +175,13 @@
     </div>
 
 
-    <!-- FINAL TIMETABLES -->
+    <!-- FINAL TIMETABLE -->
 
     {% if timetable %}
 
     <div class="card">
 
-        <h2>📅 Generated Timetables</h2>
-
-        {% for section_key, section_timetable in timetable.items() %}
-
-        <h3>
-            {{ section_key[0] }} Semester -
-            Semester {{ section_key[1] }} -
-            Section {{ section_key[2] }}
-        </h3>
+        <h2>📅 Final Timetable</h2>
 
         <table>
 
@@ -216,7 +195,7 @@
                 <th>P6</th>
             </tr>
 
-            {% for day, row in section_timetable.items() %}
+            {% for day, row in timetable.items() %}
 
             <tr>
 
@@ -224,13 +203,7 @@
 
                 {% for slot in row %}
 
-                <td>
-                    {% if slot %}
-                        {{ slot }}
-                    {% else %}
-                        FREE
-                    {% endif %}
-                </td>
+                <td>{{ slot }}</td>
 
                 {% endfor %}
 
@@ -239,10 +212,6 @@
             {% endfor %}
 
         </table>
-
-        <br>
-
-        {% endfor %}
 
     </div>
 
@@ -255,7 +224,7 @@
 
     <div class="card">
 
-        <h2>⚠️ Scheduling Report</h2>
+        <h2>⚠️ Clash Report</h2>
 
         {% for clash in clashes %}
 
