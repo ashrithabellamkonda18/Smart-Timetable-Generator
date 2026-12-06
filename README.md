@@ -1,41 +1,39 @@
-# 🎓 Smart Timetable Generator Using N-Queens-Inspired Backtracking
+# 🎓 Smart Timetable Generator Using N-Queens
 
-An intelligent web-based academic timetable generator that uses recursive backtracking and constraint checking to allocate subjects while avoiding faculty and section scheduling clashes.
+A web-based academic timetable generator built using Python and Flask. The application allows users to enter faculty and subject allocations and generates a weekly timetable while detecting scheduling clashes.
 
 ## 📌 Project Overview
 
-Creating academic timetables manually can be time-consuming and may result in faculty scheduling conflicts.
+Creating academic timetables manually can be time-consuming and may lead to scheduling conflicts.
 
-The Smart Timetable Generator addresses this problem using a recursive constraint-based backtracking approach inspired by the N-Queens problem.
+The Smart Timetable Generator provides a simple web-based solution for managing subject allocations and generating timetables.
 
-The application allows users to enter subject, faculty, semester, section, and preferred time-slot details. It then generates separate timetables for each section while checking scheduling constraints.
+Users can enter faculty names, subjects, preferred days, periods, semesters, and sections. The application checks occupied slots and attempts to allocate conflicting entries to another available slot.
 
 ## 🎯 Objectives
 
-- Automate academic timetable generation.
-- Prevent two subjects from occupying the same slot in one section.
-- Prevent a faculty member from teaching two sections simultaneously.
-- Use recursive backtracking to explore alternative time slots.
-- Generate separate timetables for different semesters and sections.
-- Provide a simple and interactive web interface.
+- Simplify academic timetable generation.
+- Allow users to add and manage faculty entries.
+- Detect timetable slot conflicts.
+- Allocate conflicting entries to available periods.
+- Display a weekly timetable through a web interface.
+- Provide a report of detected and resolved clashes.
 
 ## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming logic |
-| Flask | Web application framework |
-| HTML | Application structure |
+| Python | Core application logic |
+| Flask | Web framework |
+| HTML | Webpage structure |
 | CSS | User interface styling |
-| Jinja2 | Dynamic timetable rendering |
-| Recursive Backtracking | Timetable allocation algorithm |
+| Jinja2 | Dynamic webpage rendering |
 
 ## ⚙️ How the System Works
 
 ### 1. Input Collection
 
-The user enters:
-
+Users provide:
 - Semester type (Odd/Even)
 - Semester number
 - Section
@@ -46,47 +44,27 @@ The user enters:
 
 ### 2. Timetable Initialization
 
-The system creates a separate timetable for every semester and section.
+The application creates an empty weekly timetable containing six working days and six periods per day.
 
-Each timetable contains six days (Monday to Saturday) and six periods per day.
+### 3. Clash Detection
 
-### 3. Constraint Checking
+Before assigning a subject, the application checks whether the requested slot is already occupied.
 
-Before allocating a subject, the algorithm checks:
+### 4. Alternative Slot Allocation
 
-- Whether the selected section already has a class in that slot.
-- Whether the faculty member is already assigned to another section at the same time.
+If the requested slot is occupied, the application searches for the next available slot and attempts to place the subject there.
 
-### 4. Recursive Backtracking
+If no slot is available, it reports that the subject could not be allocated.
 
-The algorithm first tries the requested day and period.
+### 5. Timetable Display
 
-If the slot is unavailable, it explores alternative slots.
+The generated timetable and clash report are displayed on the webpage.
 
-It follows the backtracking process:
+## 🧠 Current Scheduling Approach
 
-1. Try a possible time slot.
-2. Check scheduling constraints.
-3. Assign the subject if the slot is valid.
-4. Recursively process the next subject.
-5. Undo the previous assignment if a valid complete schedule cannot be found.
-6. Try another available slot.
+The current Python implementation uses sequential allocation with a first-free-slot fallback.
 
-### 5. Timetable Generation
-
-After successful allocation, the application displays separate timetables for each semester and section.
-
-A scheduling report indicates whether all entries were allocated successfully.
-
-## 🧠 Algorithm Used
-
-**N-Queens-Inspired Recursive Backtracking**
-
-The classical N-Queens problem demonstrates how recursive backtracking explores possible arrangements while rejecting invalid placements.
-
-This project adapts that problem-solving approach to academic scheduling.
-
-Instead of using chessboard diagonal constraints, the application checks real timetable constraints such as section occupancy and faculty availability.
+Although the project is inspired by the N-Queens scheduling concept, the current Flask implementation does not yet contain the classical N-Queens recursive backtracking algorithm.
 
 ## 📁 Project Structure
 
@@ -95,7 +73,6 @@ SmartTimeTable/
 │
 ├── app.py
 ├── timetable.py
-├── timetable_backup.py
 ├── README.md
 │
 ├── templates/
@@ -136,9 +113,7 @@ pip install flask
 python app.py
 ```
 
-### Step 5: Open the application
-
-Visit:
+### Step 5: Open in your browser
 
 ```text
 http://127.0.0.1:5000/
@@ -146,32 +121,33 @@ http://127.0.0.1:5000/
 
 ## ✨ Key Features
 
-- Simple web-based interface.
-- Dynamic faculty and subject entry management.
-- Separate timetable generation for multiple sections.
-- Recursive backtracking for alternative slot allocation.
-- Faculty clash detection across sections.
-- Section-level period conflict prevention.
-- Scheduling success and failure reports.
+- Simple and interactive web interface.
+- Faculty and subject entry management.
+- Preferred day and period selection.
+- Automatic clash detection.
+- Alternative slot allocation.
+- Clash resolution reports.
+- Weekly timetable generation.
+- Delete individual entries and clear all entries.
 
 ## ⚠️ Current Limitations
 
-- Each subject entry represents one class in the generated timetable.
-- The system supports six periods per day and six working days.
-- Consecutive lecture periods and laboratory scheduling are not implemented.
-- Lunch breaks and faculty-specific unavailable periods are not modelled.
-- The system does not currently optimize subject distribution or timetable balance.
-- If no valid arrangement exists, the system reports that a complete schedule could not be generated.
+- The current implementation uses sequential allocation rather than recursive backtracking.
+- Semester and section information is collected but is not used to generate separate timetables.
+- Faculty availability across multiple sections is not globally checked.
+- The system does not support consecutive lecture periods or laboratory scheduling.
+- Timetable optimization and balanced subject distribution are not implemented.
 
 ## 🔮 Future Enhancements
 
-- Add classroom availability and room allocation.
-- Support consecutive periods and laboratory sessions.
-- Introduce faculty availability constraints.
-- Improve timetable balance and subject distribution.
-- Add downloadable PDF and Excel timetables.
-- Introduce timetable analytics and performance evaluation.
+- Implement recursive backtracking inspired by the N-Queens algorithm.
+- Generate separate timetables for multiple sections.
+- Add faculty availability constraints.
+- Introduce classroom and laboratory allocation.
+- Support consecutive periods and break schedules.
+- Add PDF and Excel timetable downloads.
+- Improve timetable optimization and analytics.
 
 ## 👩‍💻 Project Goal
 
-The goal of this project is to demonstrate how recursive backtracking and constraint satisfaction can be applied to a practical academic scheduling problem through an interactive web application.
+The project aims to simplify academic timetable management and demonstrate how automated scheduling techniques can help reduce manual effort and scheduling conflicts.
